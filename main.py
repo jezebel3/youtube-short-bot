@@ -17,7 +17,7 @@ TOPIC = os.environ.get(
 
 
 def generate_script(topic: str) -> str:
-    url = "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.3"
+    url = "https://router.huggingface.co/hf-inference/models/mistralai/Mistral-7B-Instruct-v0.3"
     prompt = (
         f"[INST] Écris un script de YouTube Short dynamique en français sur : '{topic}'. "
         "Contraintes : environ 80 à 100 mots, phrase d'accroche forte dès la première seconde, "
@@ -39,7 +39,7 @@ def generate_script(topic: str) -> str:
 
 
 def generate_background_image(topic: str, output_path: str = "bg_vertical.png") -> str:
-    url = "https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell"
+    url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
     prompt = (
         f"Vertical 9:16 modern minimalist editorial illustration about {topic}, "
         "clean lighting, high contrast, no text, no watermark"
