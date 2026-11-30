@@ -81,13 +81,6 @@ def build_video(
     caption_text: str,
     output_path: str = "short_output.mp4",
 ):
-    safe_caption = (
-        caption_text.replace("\\", "\\\\")
-        .replace(":", "\\:")
-        .replace("'", "\\'")
-        .replace("\n", " ")
-    )
-
     cmd = [
         "ffmpeg",
         "-y",
@@ -98,12 +91,7 @@ def build_video(
         "-i",
         audio_path,
         "-vf",
-        (
-            "scale=1080:1920,"
-            f"drawtext=text='{safe_caption}':fontcolor=white:fontsize=42:"
-            "box=1:boxcolor=black@0.6:boxborderw=24:"
-            "x=(w-text_w)/2:y=(h-text_h)/2:line_spacing=12"
-        ),
+        "scale=1080:1920",
         "-c:v",
         "libx264",
         "-tune",
@@ -118,7 +106,6 @@ def build_video(
         output_path,
     ]
     subprocess.run(cmd, check=True)
-
 
 def main():
     script_text = generate_script(TOPIC)
