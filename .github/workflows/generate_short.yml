@@ -1,0 +1,48 @@
+name: Generate YouTube Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Sujet du YouTube Short"
+        required: false
+        default: "3 astuces rapides pour garder sa concentration au quotidien"
+  schedule:
+    # Exemple : tous les lundis à 08:00 UTC
+    - cron: "0 8 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  build-short:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Short generator
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SHORT_TOPIC: ${{ github.event.inputs.topic || '3 astuces rapides pour garder sa concentration au quotidien' }}
+        run: python main.py
+
+      - name: Upload generated Short artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-short-video
+          path: short_output.mp4
+          retention-days: 7
