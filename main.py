@@ -70,8 +70,30 @@ def generate_background_image(output_path: str = "bg_vertical.png") -> str:
 
 
 def generate_voiceover(text: str, output_path: str = "voice.mp3") -> str:
-    tts = gTTS(text=text, lang="fr", slow=False)
-    tts.save(output_path)
+    try:
+        tts = gTTS(text=text, lang="fr", slow=False)
+        tts.save(output_path)
+        if os.path.exists(output_path) and os.path.getsize(output_path) > 500:
+            return output_path
+    except Exception as e:
+        print(f"Avertissement gTTS ({e}), repli audio silencieux.")
+
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=44100:cl=mono",
+            "-t",
+            "10",
+            "-q:a",
+            "9",
+            output_path,
+        ],
+        check=True,
+    )
     return output_path
 
 
