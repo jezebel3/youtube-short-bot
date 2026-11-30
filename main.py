@@ -17,7 +17,7 @@ TOPIC = os.environ.get(
 
 
 def generate_script(topic: str) -> str:
-    url = "https://router.huggingface.co/hf-inference/models/meta-llama/Llama-3.2-3B-Instruct"
+    url = "https://router.huggingface.co/hf-inference/models/Qwen/Qwen2.5-7B-Instruct"
     prompt = (
         f"[INST] Écris un script de YouTube Short dynamique en français sur : '{topic}'. "
         "Contraintes : environ 80 à 100 mots, phrase d'accroche forte dès la première seconde, "
