@@ -30,23 +30,16 @@ def generate_script(topic: str) -> str:
         "Content-Type": "application/json",
     }
     payload = {
-        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "model": "meta-llama/Llama-3.2-3B-Instruct",
         "messages": [
             {
-                "role": "system",
-                "content": (
-                    "Tu écris des scripts courts en français pour YouTube Shorts. "
-                    "environ 80 mots, phrase d'accroche immédiate, pas de titres ni de didascalies, "
-                    "uniquement le texte parlé."
-                ),
-            },
-            {
                 "role": "user",
-                "content": f"Sujet : {topic}",
-            },
+                "content": (
+                    f"Écris un script court en français (environ 80 mots) pour un YouTube Short sur : {topic}. "
+                    "Donne uniquement le texte à lire à voix haute, sans titre ni mise en forme."
+                ),
+            }
         ],
-        "max_tokens": 180,
-        "temperature": 0.7,
     }
 
     try:
@@ -55,6 +48,10 @@ def generate_script(topic: str) -> str:
         data = resp.json()
         content = data["choices"][0]["message"]["content"].strip()
         return content.replace('"', "") if content else fallback_text
+    except requests.exceptions.HTTPError as e:
+        detail = e.response.text if e.response is not None else str(e)
+        print(f"Repli texte utilisé ({e} | {detail})")
+        return fallback_text
     except Exception as e:
         print(f"Repli texte utilisé ({e})")
         return fallback_text
