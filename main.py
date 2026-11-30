@@ -9,13 +9,54 @@ TOPIC = os.environ.get(
 )
 
 
+HF_TOKEN = os.environ.get("HF_TOKEN", "")
+
+
 def generate_script(topic: str) -> str:
-    return (
+    fallback_text = (
         f"Voici {topic}. "
         "Première astuce : isolez une tâche prioritaire pendant vingt minutes sans notification. "
         "Deuxième astuce : notez vos idées dès qu'elles arrivent pour garder l'esprit clair. "
         "Troisième astuce : faites une pause courte avant d'enchaîner."
     )
+
+    if not HF_TOKEN:
+        return fallback_text
+
+    url = "https://router.huggingface.co/v1/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {HF_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "Tu écris des scripts courts en français pour YouTube Shorts. "
+                    "environ 80 mots, phrase d'accroche immédiate, pas de titres ni de didascalies, "
+                    "uniquement le texte parlé."
+                ),
+            },
+            {
+                "role": "user",
+                "content": f"Sujet : {topic}",
+            },
+        ],
+        "max_tokens": 180,
+        "temperature": 0.7,
+    }
+
+    try:
+        resp = requests.post(url, headers=headers, json=payload, timeout=45)
+        resp.raise_for_status()
+        data = resp.json()
+        content = data["choices"][0]["message"]["content"].strip()
+        return content.replace('"', "") if content else fallback_text
+    except Exception as e:
+        print(f"Repli texte utilisé ({e})")
+        return fallback_text
 
 
 def generate_background_image(output_path: str = "bg_vertical.png") -> str:
