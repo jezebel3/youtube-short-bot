@@ -24,7 +24,7 @@ def generate_script(topic: str) -> str:
     if not HF_TOKEN:
         return fallback_text
 
-    url = "https://router.huggingface.co/v1/chat/completions"
+    url = "https://api-inference.huggingface.co/models/](https://api-inference.huggingface.co/models/"
     headers = {
         "Authorization": f"Bearer {HF_TOKEN}",
         "Content-Type": "application/json",
